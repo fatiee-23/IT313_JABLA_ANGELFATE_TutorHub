@@ -12,10 +12,13 @@ import { useState } from 'react';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../navigation/AppNavigator';
 import { sessions } from '../data/sessions';
-
+import { useCreateBooking } from '../hooks/useBookings';
+import { useAuth } from '../context/AuthContext';
 export default function BookingScreen() {
   const route = useRoute<RouteProp<RootStackParamList, 'Booking'>>();
   const { sessionId } = route.params;
+  const { session: authSession } = useAuth();
+const createBookingMutation = useCreateBooking();
 
   const [studentId, setStudentId] = useState('');
   const [topic, setTopic] = useState('');
@@ -32,29 +35,52 @@ export default function BookingScreen() {
     );
   }
 
-  const handleBooking = () => {
-    const cleanStudentId = studentId.trim();
-    const cleanTopic = topic.trim();
+  const handleBooking = async () => {
+  const cleanStudentId = studentId.trim();
+  const cleanTopic = topic.trim();
 
-    const validStudentId = /^\d{10}$/.test(cleanStudentId);
-    const validTopic = cleanTopic.length >= 5;
+  const validStudentId = /^\d{10}$/.test(cleanStudentId);
+  const validTopic = cleanTopic.length >= 5;
 
-    setStudentIdError(
-      validStudentId ? '' : 'Student ID must contain exactly 10 digits.'
-    );
-    setTopicError(
-      validTopic ? '' : 'Topic must contain at least 5 characters.'
-    );
+  setStudentIdError(
+    validStudentId
+      ? ''
+      : 'Student ID must contain exactly 10 digits.'
+  );
 
-    if (!validStudentId || !validTopic) {
-      return;
-    }
+  setTopicError(
+    validTopic
+      ? ''
+      : 'Topic must contain at least 5 characters.'
+  );
+
+  if (!validStudentId || !validTopic) {
+    return;
+  }
+
+  if (!authSession?.user) {
+    Alert.alert('Login Required', 'Please log in to book a session.');
+    return;
+  }
+
+  try {
+    await createBookingMutation.mutateAsync({
+      sessionId,
+      studentId: cleanStudentId,
+      topic: cleanTopic,
+    });
 
     Alert.alert(
-      'Booking Submitted',
-      `Your booking request for ${session.subject} has been submitted.`
+      'Booking Confirmed',
+      `Your booking request for ${session.subject} has been saved.`,
     );
-  };
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : 'Please try again.';
+
+    Alert.alert('Booking Failed', message);
+  }
+};
 
   return (
     <ScrollView
@@ -117,14 +143,18 @@ export default function BookingScreen() {
         ) : null}
 
         <Pressable
-          style={({ pressed }) => [
-            styles.bookButton,
-            pressed ? styles.bookButtonPressed : null,
-          ]}
-          onPress={handleBooking}
-        >
-          <Text style={styles.bookButtonText}>Book Session</Text>
-        </Pressable>
+  style={({ pressed }) => [
+    styles.bookButton,
+    pressed ? styles.bookButtonPressed : null,
+    createBookingMutation.isPending ? { opacity: 0.6 } : null,
+  ]}
+  onPress={handleBooking}
+  disabled={createBookingMutation.isPending}
+>
+  <Text style={styles.bookButtonText}>
+    {createBookingMutation.isPending ? 'Booking...' : 'Book Session'}
+  </Text>
+</Pressable>
       </View>
     </ScrollView>
   );

@@ -20,6 +20,32 @@ create table sessions (
 );
 
 alter table sessions enable row level security;
+-- 4. Booking security policies
+
+create policy "Users can view their own bookings"
+on bookings
+for select
+to authenticated
+using (auth.uid() = user_id);
+
+create policy "Users can create their own bookings"
+on bookings
+for insert
+to authenticated
+with check (auth.uid() = user_id);
+
+create policy "Users can update their own bookings"
+on bookings
+for update
+to authenticated
+using (auth.uid() = user_id)
+with check (auth.uid() = user_id);
+
+create policy "Users can delete their own bookings"
+on bookings
+for delete
+to authenticated
+using (auth.uid() = user_id);
 
 create policy "Anyone can read sessions"
 on sessions
