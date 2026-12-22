@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import type { RootStackParamList } from '../navigation/AppNavigator';
+import type { RootStackParamList } from '@/navigation/AppNavigator';
 import {
   FlatList,
   Pressable,
@@ -13,13 +13,13 @@ import {
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 
-import { useFilterStore } from '../store/filterStore';
+import { useFilterStore } from '@/store/filterStore';
 
 
-import SessionCard from '../components/SessionCard';
-import { useSessions } from '../hooks/useSessions';
-import { filterSessions } from '../utils/filterSessions';
-import type { TutoringCategory } from '../types/tutoring';
+import SessionCard from '@/components/SessionCard';
+import { useSessions } from '@/hooks/useSessions';
+import { filterSessions } from '@/utils/filterSessions';
+import type { TutoringCategory } from '@/types/tutoring';
 
 const categories: ('All' | TutoringCategory)[] = [
   'All',
