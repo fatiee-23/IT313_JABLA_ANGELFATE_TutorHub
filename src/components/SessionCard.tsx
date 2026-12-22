@@ -5,11 +5,13 @@ import type { TutoringSession } from '../types/tutoring';
 type SessionCardProps = {
   session: TutoringSession;
   onPress: () => void;
+  booked?: boolean;
 };
 
 export default function SessionCard({
   session,
   onPress,
+  booked = false,
 }: SessionCardProps) {
   return (
     <Pressable
@@ -33,6 +35,9 @@ export default function SessionCard({
         <View style={styles.heading}>
           <Text style={styles.title}>{session.subject}</Text>
           <Text style={styles.category}>{session.category}</Text>
+           {booked && (
+    <Text style={styles.bookedBadge}>Booked</Text>
+  )}
         </View>
       </View>
 
@@ -129,4 +134,15 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: 8,
   },
+  bookedBadge: {
+  alignSelf: 'flex-start',
+  backgroundColor: '#DCFCE7',
+  color: '#166534',
+  fontSize: 12,
+  fontWeight: 'bold',
+  paddingHorizontal: 10,
+  paddingVertical: 4,
+  borderRadius: 12,
+  marginTop: 6,
+},
 });
