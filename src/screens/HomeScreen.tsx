@@ -10,12 +10,14 @@ import {
   Text,
   TextInput,
   View,
-  RefreshControl,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 
+import { useFilterStore } from '../store/filterStore';
+
+
 import SessionCard from '../components/SessionCard';
-import { sessions } from '../data/sessions';
+import { useSessions } from '../hooks/useSessions';
 import { filterSessions } from '../utils/filterSessions';
 import type { TutoringCategory } from '../types/tutoring';
 
@@ -31,16 +33,25 @@ const categories: ('All' | TutoringCategory)[] = [
 type CategoryFilter = 'All' | TutoringCategory;
 
 export default function HomeScreen() {
-  const [searchText, setSearchText] = useState('');
-  const [selectedCategory, setSelectedCategory] =
-    useState<CategoryFilter>('All');
+
+const searchText = useFilterStore((state) => state.searchText);
+const setSearchText = useFilterStore((state) => state.setSearchText);
+
+const selectedCategory = useFilterStore(
+  (state) => state.selectedCategory,
+);
+const clearFilters = useFilterStore((state) => state.clearFilters);
+const setSelectedCategory = useFilterStore(
+  (state) => state.setSelectedCategory,
+);
+
      const [refreshing, setRefreshing] = useState(false);
 
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const query = searchText.trim().toLowerCase();
-
+  
+  const { sessions } = useSessions();
   const filteredSessions = filterSessions(sessions, {
   searchText,
   selectedCategory,
@@ -89,12 +100,17 @@ export default function HomeScreen() {
             </Text>
           </Pressable>
         ))}
+
+<Pressable
+  onPress={clearFilters}
+  style={styles.clearButton}
+>
+  <Text style={styles.clearButtonText}>Clear Filters</Text>
+</Pressable>
+
       </View>
 
-      <Text style={styles.sectionTitle}>
-        Tutoring Sessions ({filteredSessions.length})
-      </Text>
-
+     
       <FlatList
         data={filteredSessions}
         ListHeaderComponent={
@@ -196,6 +212,22 @@ const styles = StyleSheet.create({
   selectedCategoryText: {
     color: '#FFFFFF',
   },
+
+clearButton: {
+  alignSelf: 'flex-start',
+  paddingHorizontal: 14,
+  paddingVertical: 9,
+  borderRadius: 8,
+  borderWidth: 1,
+  borderColor: '#3157A4',
+  marginBottom: 16,
+},
+clearButtonText: {
+  color: '#3157A4',
+  fontSize: 13,
+  fontWeight: '600',
+},
+
   listContent: {
     paddingBottom: 30,
   },
