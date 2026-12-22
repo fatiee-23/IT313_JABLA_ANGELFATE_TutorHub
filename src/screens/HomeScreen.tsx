@@ -16,6 +16,7 @@ import { StatusBar } from 'expo-status-bar';
 
 import SessionCard from '../components/SessionCard';
 import { sessions } from '../data/sessions';
+import { filterSessions } from '../utils/filterSessions';
 import type { TutoringCategory } from '../types/tutoring';
 
 const categories: ('All' | TutoringCategory)[] = [
@@ -40,18 +41,10 @@ export default function HomeScreen() {
 
   const query = searchText.trim().toLowerCase();
 
-  const filteredSessions = sessions.filter((session) => {
-    const matchesSearch =
-      session.subject.toLowerCase().includes(query) ||
-      session.tutor.toLowerCase().includes(query) ||
-      session.description.toLowerCase().includes(query);
-
-    const matchesCategory =
-      selectedCategory === 'All' ||
-      session.category === selectedCategory;
-
-    return matchesSearch && matchesCategory;
-  });
+  const filteredSessions = filterSessions(sessions, {
+  searchText,
+  selectedCategory,
+});
 
   return (
     <View style={styles.container}>
