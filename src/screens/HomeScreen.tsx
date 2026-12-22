@@ -97,6 +97,11 @@ export default function HomeScreen() {
 
       <FlatList
         data={filteredSessions}
+        ListHeaderComponent={
+  <Text style={styles.sectionTitle}>
+    Tutoring Sessions ({filteredSessions.length})
+  </Text>
+}
         refreshing={refreshing}
 onRefresh={() => {
   setRefreshing(true);
