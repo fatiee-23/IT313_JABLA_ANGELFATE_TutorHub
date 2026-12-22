@@ -2,12 +2,12 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import HomeScreen from '../screens/HomeScreen';
+import AppTabs from './AppTabs';
 import SessionDetailsScreen from '../screens/SessionDetailsScreen';
 import BookingScreen from '../screens/BookingScreen';
 
 export type RootStackParamList = {
-  Home: undefined;
+  Tabs: undefined;
   SessionDetails: { sessionId: number };
   Booking: { sessionId: number };
 };
@@ -18,7 +18,7 @@ export default function AppNavigator() {
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName="Home"
+        initialRouteName="Tabs"
         screenOptions={{
           headerStyle: { backgroundColor: '#3157A4' },
           headerTintColor: '#FFFFFF',
@@ -27,9 +27,9 @@ export default function AppNavigator() {
         }}
       >
         <Stack.Screen
-          name="Home"
-          component={HomeScreen}
-          options={{ title: 'TutorHub' }}
+          name="Tabs"
+          component={AppTabs}
+          options={{ headerShown: false }}
         />
 
         <Stack.Screen
@@ -41,7 +41,7 @@ export default function AppNavigator() {
         <Stack.Screen
           name="Booking"
           component={BookingScreen}
-          options={{ title: 'Book a Session' }}
+          options={{ title: 'Book a Session', presentation: 'modal' }}
         />
       </Stack.Navigator>
     </NavigationContainer>

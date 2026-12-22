@@ -10,6 +10,7 @@ import {
   Text,
   TextInput,
   View,
+  RefreshControl,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 
@@ -32,6 +33,7 @@ export default function HomeScreen() {
   const [searchText, setSearchText] = useState('');
   const [selectedCategory, setSelectedCategory] =
     useState<CategoryFilter>('All');
+     const [refreshing, setRefreshing] = useState(false);
 
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -102,6 +104,13 @@ export default function HomeScreen() {
 
       <FlatList
         data={filteredSessions}
+        refreshing={refreshing}
+onRefresh={() => {
+  setRefreshing(true);
+  setSearchText('');
+  setSelectedCategory('All');
+  setRefreshing(false);
+}}
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => (
           <SessionCard
@@ -112,6 +121,7 @@ export default function HomeScreen() {
               })
             }
           />
+          
         )}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
