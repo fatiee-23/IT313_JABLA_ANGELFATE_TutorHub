@@ -42,7 +42,6 @@ export default function BookingScreen() {
     setStudentIdError(
       validStudentId ? '' : 'Student ID must contain exactly 10 digits.'
     );
-
     setTopicError(
       validTopic ? '' : 'Topic must contain at least 5 characters.'
     );
@@ -53,7 +52,7 @@ export default function BookingScreen() {
 
     Alert.alert(
       'Booking Submitted',
-      `Your booking request for ${session.title} has been submitted.`
+      `Your booking request for ${session.subject} has been submitted.`
     );
   };
 
@@ -67,13 +66,14 @@ export default function BookingScreen() {
 
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>Selected Session</Text>
-        <Text style={styles.sessionTitle}>{session.title}</Text>
-        <Text style={styles.detail}>Subject: {session.subject}</Text>
-        <Text style={styles.detail}>Tutor: {session.tutorName}</Text>
-        <Text style={styles.detail}>Date: {session.date}</Text>
+        <Text style={styles.sessionTitle}>{session.subject}</Text>
+        <Text style={styles.detail}>Category: {session.category}</Text>
+        <Text style={styles.detail}>Tutor: {session.tutor}</Text>
+        <Text style={styles.detail}>Day: {session.day}</Text>
         <Text style={styles.detail}>
-          Time: {session.startTime} - {session.endTime}
+          Time: {session.start_time} - {session.end_time}
         </Text>
+        <Text style={styles.detail}>Room: {session.room}</Text>
 
         <View style={styles.divider} />
 
@@ -121,7 +121,7 @@ export default function BookingScreen() {
             styles.bookButton,
             pressed ? styles.bookButtonPressed : null,
           ]}
-         onPress={handleBooking}
+          onPress={handleBooking}
         >
           <Text style={styles.bookButtonText}>Book Session</Text>
         </Pressable>

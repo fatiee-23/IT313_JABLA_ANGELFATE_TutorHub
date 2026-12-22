@@ -1,21 +1,23 @@
 
 export type TutoringCategory =
   | 'Programming'
-  | 'Mathematics'
-  | 'Database'
-  | 'Networking'
-  | 'General';
+  | 'Math'
+  | 'Science'
+  | 'Languages'
+  | 'Business';
 
 export type TutoringSession = {
-  id: string;
-  title: string;
+  id: number;
   subject: string;
+  tutor: string;
   category: TutoringCategory;
-  tutorName: string;
   description: string;
-  location: string;
-  date: string;
-  startTime: string;
-  endTime: string;
-  availableSlots: number;
+  day: string;
+  start_time: string;
+  end_time: string;
+  room: string;
+  lat: number;
+  lng: number;
+  seats: number;
+  color: string;
 };

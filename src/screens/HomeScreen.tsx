@@ -17,14 +17,14 @@ import SessionCard from '../components/SessionCard';
 import { sessions } from '../data/sessions';
 import type { TutoringCategory } from '../types/tutoring';
 
-const categories = [
+const categories: ('All' | TutoringCategory)[] = [
   'All',
   'Programming',
-  'Mathematics',
-  'Database',
-  'Networking',
-  'General',
-] as const;
+  'Math',
+  'Science',
+  'Languages',
+  'Business',
+];
 
 type CategoryFilter = 'All' | TutoringCategory;
 
@@ -32,15 +32,17 @@ export default function HomeScreen() {
   const [searchText, setSearchText] = useState('');
   const [selectedCategory, setSelectedCategory] =
     useState<CategoryFilter>('All');
-       const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const filteredSessions = sessions.filter((session) => {
-    const query = searchText.trim().toLowerCase();
 
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+  const query = searchText.trim().toLowerCase();
+
+  const filteredSessions = sessions.filter((session) => {
     const matchesSearch =
-      session.title.toLowerCase().includes(query) ||
       session.subject.toLowerCase().includes(query) ||
-      session.tutorName.toLowerCase().includes(query);
+      session.tutor.toLowerCase().includes(query) ||
+      session.description.toLowerCase().includes(query);
 
     const matchesCategory =
       selectedCategory === 'All' ||
@@ -100,22 +102,22 @@ export default function HomeScreen() {
 
       <FlatList
         data={filteredSessions}
-        keyExtractor={(item) => item.id}
-renderItem={({ item }) => (
-  <SessionCard
-    session={item}
-    onPress={() =>
-      navigation.navigate('SessionDetails', {
-        sessionId: item.id,
-      })
-    }
-  />
-)}
+        keyExtractor={(item) => String(item.id)}
+        renderItem={({ item }) => (
+          <SessionCard
+            session={item}
+            onPress={() =>
+              navigation.navigate('SessionDetails', {
+                sessionId: item.id,
+              })
+            }
+          />
+        )}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <Text style={styles.emptyMessage}>
-            No sessions found. Try another search or category.
+            No sessions match your search.
           </Text>
         }
       />

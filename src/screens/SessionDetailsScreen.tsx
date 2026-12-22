@@ -1,16 +1,16 @@
+
 import { StyleSheet, Text, View, Pressable } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../navigation/AppNavigator';
 import { sessions } from '../data/sessions';
 
 export default function SessionDetailsScreen() {
-  const route =
-    useRoute<RouteProp<RootStackParamList, 'SessionDetails'>>();
-      const navigation =
+  const route = useRoute<RouteProp<RootStackParamList, 'SessionDetails'>>();
+  const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { sessionId } = route.params;
+
   const session = sessions.find((item) => item.id === sessionId);
 
   if (!session) {
@@ -27,39 +27,33 @@ export default function SessionDetailsScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.category}>{session.category}</Text>
-      <Text style={styles.title}>{session.title}</Text>
+      <Text style={styles.title}>{session.subject}</Text>
 
-      <Text style={styles.detail}>
-        Subject: {session.subject}
-      </Text>
-      <Text style={styles.detail}>
-        Tutor: {session.tutorName}
-      </Text>
+      <Text style={styles.detail}>Tutor: {session.tutor}</Text>
       <Text style={styles.detail}>
         Description: {session.description}
       </Text>
+      <Text style={styles.detail}>Day: {session.day}</Text>
       <Text style={styles.detail}>
-        Location: {session.location}
+        Time: {session.start_time} - {session.end_time}
       </Text>
-      <Text style={styles.detail}>
-        Date: {session.date}
-      </Text>
-      <Text style={styles.detail}>
-        Time: {session.startTime} - {session.endTime}
-      </Text>
+      <Text style={styles.detail}>Room: {session.room}</Text>
+
       <Text style={styles.slots}>
-        {session.availableSlots} slots available
+        {session.seats} seats available
       </Text>
 
       <Pressable
-        style={styles.bookButton}
+        style={({ pressed }) => [
+          styles.bookButton,
+          pressed ? styles.bookButtonPressed : null,
+        ]}
         onPress={() =>
           navigation.navigate('Booking', { sessionId: session.id })
         }
       >
         <Text style={styles.bookButtonText}>Book Session</Text>
       </Pressable>
-
     </View>
   );
 }
@@ -94,7 +88,6 @@ const styles = StyleSheet.create({
     color: '#15803D',
     marginTop: 8,
   },
-
   bookButton: {
     backgroundColor: '#3157A4',
     padding: 16,
@@ -102,10 +95,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 24,
   },
+  bookButtonPressed: {
+    opacity: 0.8,
+  },
   bookButtonText: {
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: 'bold',
   },
-
 });

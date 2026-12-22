@@ -13,40 +13,45 @@ export default function SessionCard({
 }: SessionCardProps) {
   return (
     <Pressable
-      style={styles.card}
+      style={({ pressed }) => [
+        styles.card,
+        pressed ? styles.cardPressed : null,
+      ]}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`View details for ${session.title}`}
+      accessibilityLabel={`View details for ${session.subject}`}
     >
-      <Text style={styles.category}>{session.category}</Text>
+      <View style={styles.header}>
+        <View
+          style={[styles.initial, { backgroundColor: session.color }]}
+        >
+          <Text style={styles.initialText}>
+            {session.subject.charAt(0).toUpperCase()}
+          </Text>
+        </View>
 
-      <Text style={styles.title}>{session.title}</Text>
+        <View style={styles.heading}>
+          <Text style={styles.title}>{session.subject}</Text>
+          <Text style={styles.category}>{session.category}</Text>
+        </View>
+      </View>
 
-      <Text style={styles.subject}>
-        Subject: {session.subject}
-      </Text>
-
+      <Text style={styles.detail}>Tutor: {session.tutor}</Text>
+      <Text style={styles.detail}>Day: {session.day}</Text>
       <Text style={styles.detail}>
-        Tutor: {session.tutorName}
+        Time: {session.start_time} - {session.end_time}
       </Text>
+      <Text style={styles.detail}>Room: {session.room}</Text>
 
-      <Text style={styles.detail}>
-        Location: {session.location}
-      </Text>
-
-      <Text style={styles.detail}>
-        Date: {session.date}
-      </Text>
-
-      <Text style={styles.detail}>
-        Time: {session.startTime} - {session.endTime}
+      <Text style={styles.description} numberOfLines={2}>
+        {session.description}
       </Text>
 
       <View style={styles.footer}>
         <Text style={styles.slots}>
-          {session.availableSlots} slots available
+          {session.seats} seats available
         </Text>
-        <Text style={styles.tapHint}>Tap to view details →</Text>
+        <Text style={styles.tapHint}>Tap to view details</Text>
       </View>
     </Pressable>
   );
@@ -60,33 +65,57 @@ const styles = StyleSheet.create({
     marginBottom: 14,
     borderWidth: 1,
     borderColor: '#E5E7EB',
+    elevation: 2,
   },
-  category: {
-    color: '#3157A4',
-    fontSize: 12,
+  cardPressed: {
+    opacity: 0.8,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 14,
+  },
+  initial: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  initialText: {
+    color: '#FFFFFF',
+    fontSize: 20,
     fontWeight: 'bold',
-    marginBottom: 8,
+  },
+  heading: {
+    flex: 1,
   },
   title: {
     color: '#202939',
     fontSize: 18,
     fontWeight: 'bold',
-    marginBottom: 8,
   },
-  subject: {
-    color: '#475467',
-    fontSize: 14,
-    marginBottom: 8,
+  category: {
+    color: '#667085',
+    fontSize: 12,
+    marginTop: 4,
   },
   detail: {
-    color: '#667085',
+    color: '#475467',
     fontSize: 13,
     marginBottom: 6,
+  },
+  description: {
+    color: '#475467',
+    fontSize: 13,
+    lineHeight: 19,
+    marginTop: 6,
   },
   footer: {
     borderTopWidth: 1,
     borderTopColor: '#EAECF0',
-    marginTop: 10,
+    marginTop: 12,
     paddingTop: 10,
   },
   slots: {

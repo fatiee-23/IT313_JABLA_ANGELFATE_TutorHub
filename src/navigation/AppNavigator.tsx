@@ -8,8 +8,8 @@ import BookingScreen from '../screens/BookingScreen';
 
 export type RootStackParamList = {
   Home: undefined;
-  SessionDetails: { sessionId: string };
-  Booking: { sessionId: string };
+  SessionDetails: { sessionId: number };
+  Booking: { sessionId: number };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
