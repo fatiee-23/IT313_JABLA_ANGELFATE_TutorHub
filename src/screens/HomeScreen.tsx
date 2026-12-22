@@ -1,5 +1,4 @@
 
-import { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
@@ -14,9 +13,8 @@ import {
 import { StatusBar } from 'expo-status-bar';
 
 import { useFilterStore } from '@/store/filterStore';
-
-
 import SessionCard from '@/components/SessionCard';
+import StatusView from '@/components/StatusView';
 import { useSessions } from '@/hooks/useSessions';
 import { filterSessions } from '@/utils/filterSessions';
 import type { TutoringCategory } from '@/types/tutoring';
@@ -30,32 +28,32 @@ const categories: ('All' | TutoringCategory)[] = [
   'Business',
 ];
 
-type CategoryFilter = 'All' | TutoringCategory;
-
 export default function HomeScreen() {
-
-const searchText = useFilterStore((state) => state.searchText);
-const setSearchText = useFilterStore((state) => state.setSearchText);
-
-const selectedCategory = useFilterStore(
-  (state) => state.selectedCategory,
-);
-const clearFilters = useFilterStore((state) => state.clearFilters);
-const setSelectedCategory = useFilterStore(
-  (state) => state.setSelectedCategory,
-);
-
-     const [refreshing, setRefreshing] = useState(false);
+  const searchText = useFilterStore((state) => state.searchText);
+  const setSearchText = useFilterStore((state) => state.setSearchText);
+  const selectedCategory = useFilterStore(
+    (state) => state.selectedCategory,
+  );
+  const clearFilters = useFilterStore((state) => state.clearFilters);
+  const setSelectedCategory = useFilterStore(
+    (state) => state.setSelectedCategory,
+  );
 
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  
-  const { sessions } = useSessions();
+  const {
+    sessions,
+    loading,
+    error,
+    refetch,
+    isRefetching,
+  } = useSessions();
+
   const filteredSessions = filterSessions(sessions, {
-  searchText,
-  selectedCategory,
-});
+    searchText,
+    selectedCategory,
+  });
 
   return (
     <View style={styles.container}>
@@ -101,50 +99,59 @@ const setSelectedCategory = useFilterStore(
           </Pressable>
         ))}
 
-<Pressable
-  onPress={clearFilters}
-  style={styles.clearButton}
->
-  <Text style={styles.clearButtonText}>Clear Filters</Text>
-</Pressable>
-
+        <Pressable
+          onPress={clearFilters}
+          style={styles.clearButton}
+        >
+          <Text style={styles.clearButtonText}>Clear Filters</Text>
+        </Pressable>
       </View>
 
-     
-      <FlatList
-        data={filteredSessions}
-        ListHeaderComponent={
-  <Text style={styles.sectionTitle}>
-    Tutoring Sessions ({filteredSessions.length})
-  </Text>
-}
-        refreshing={refreshing}
-onRefresh={() => {
-  setRefreshing(true);
-  setSearchText('');
-  setSelectedCategory('All');
-  setRefreshing(false);
-}}
-        keyExtractor={(item) => String(item.id)}
-        renderItem={({ item }) => (
-          <SessionCard
-            session={item}
-            onPress={() =>
-              navigation.navigate('SessionDetails', {
-                sessionId: item.id,
-              })
-            }
-          />
-          
-        )}
-        contentContainerStyle={styles.listContent}
-        showsVerticalScrollIndicator={false}
-        ListEmptyComponent={
-          <Text style={styles.emptyMessage}>
-            No sessions match your search.
-          </Text>
-        }
-      />
+      {loading ? (
+        <StatusView
+          loading
+          message="Loading tutoring sessions..."
+        />
+      ) : error ? (
+        <StatusView
+          message={error}
+          onRetry={() => {
+            void refetch();
+          }}
+          retrying={isRefetching}
+        />
+      ) : (
+        <FlatList
+          data={filteredSessions}
+          ListHeaderComponent={
+            <Text style={styles.sectionTitle}>
+              Tutoring Sessions ({filteredSessions.length})
+            </Text>
+          }
+          refreshing={isRefetching}
+          onRefresh={() => {
+            void refetch();
+          }}
+          keyExtractor={(item) => String(item.id)}
+          renderItem={({ item }) => (
+            <SessionCard
+              session={item}
+              onPress={() =>
+                navigation.navigate('SessionDetails', {
+                  sessionId: item.id,
+                })
+              }
+            />
+          )}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
+          ListEmptyComponent={
+            <Text style={styles.emptyMessage}>
+              No sessions match your search.
+            </Text>
+          }
+        />
+      )}
     </View>
   );
 }
@@ -212,22 +219,20 @@ const styles = StyleSheet.create({
   selectedCategoryText: {
     color: '#FFFFFF',
   },
-
-clearButton: {
-  alignSelf: 'flex-start',
-  paddingHorizontal: 14,
-  paddingVertical: 9,
-  borderRadius: 8,
-  borderWidth: 1,
-  borderColor: '#3157A4',
-  marginBottom: 16,
-},
-clearButtonText: {
-  color: '#3157A4',
-  fontSize: 13,
-  fontWeight: '600',
-},
-
+  clearButton: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#3157A4',
+    marginBottom: 16,
+  },
+  clearButtonText: {
+    color: '#3157A4',
+    fontSize: 13,
+    fontWeight: '600',
+  },
   listContent: {
     paddingBottom: 30,
   },
