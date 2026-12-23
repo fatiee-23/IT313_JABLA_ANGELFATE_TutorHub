@@ -45,3 +45,19 @@ export async function cancelBooking(bookingId: number) {
     throw new Error(error.message);
   }
 }
+
+
+export async function checkInBooking(bookingId: number) {
+  const { data, error } = await supabase
+    .from('bookings')
+    .update({ checked_in: true })
+    .eq('id', bookingId)
+    .select()
+    .single();
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return data;
+}

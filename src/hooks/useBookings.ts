@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   cancelBooking,
+  checkInBooking,
   createBooking,
   getMyBookings,
 } from '../api/bookingsApi';
@@ -38,6 +39,20 @@ export function useCancelBooking() {
 
   return useMutation({
     mutationFn: (bookingId: number) => cancelBooking(bookingId),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['bookings'],
+      });
+    },
+  });
+}
+
+export function useCheckInBooking() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (bookingId: number) =>
+      checkInBooking(bookingId),
     onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: ['bookings'],

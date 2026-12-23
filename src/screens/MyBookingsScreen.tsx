@@ -12,7 +12,12 @@ import {
 import {
   useBookings,
   useCancelBooking,
+  useCheckInBooking,
 } from '../hooks/useBookings';
+
+import { distanceM } from '../utils/locationUtils';
+import * as Location from 'expo-location';
+import { sessions } from '../data/sessions';
 export default function MyBookingsScreen() {
   const {
     data: bookings,
@@ -23,6 +28,68 @@ export default function MyBookingsScreen() {
   } = useBookings();
 
   const cancelBookingMutation = useCancelBooking();
+
+  const checkInMutation = useCheckInBooking();
+
+  const handleCheckIn = async (booking: {
+    id: number;
+    session_id: number;
+    checked_in: boolean;
+  }) => {
+    if (booking.checked_in) {
+      Alert.alert('Already Checked In', 'You have already checked in.');
+      return;
+    }
+
+    const session = sessions.find(
+      (item) => item.id === booking.session_id,
+    );
+
+    if (!session) {
+      Alert.alert('Session Not Found', 'Unable to find this session.');
+      return;
+    }
+
+    try {
+      const permission = await Location.requestForegroundPermissionsAsync();
+
+      if (!permission.granted) {
+        Alert.alert(
+          'Location Permission Needed',
+          'Allow location access to check in.',
+        );
+        return;
+      }
+
+      const currentLocation = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.High,
+      });
+
+      const distance = distanceM(
+        currentLocation.coords.latitude,
+        currentLocation.coords.longitude,
+        session.lat,
+        session.lng,
+      );
+
+      if (distance > 200) {
+        Alert.alert(
+          'Too Far Away',
+          `You are ${Math.round(distance)} meters from the session room. You must be within 200 meters to check in.`,
+        );
+        return;
+      }
+
+      await checkInMutation.mutateAsync(booking.id);
+      Alert.alert('Check-In Successful', 'Your attendance is recorded.');
+    } catch (error) {
+      Alert.alert(
+        'Check-In Failed',
+        error instanceof Error ? error.message : 'Please try again.',
+      );
+    }
+  };
+
 
  return (
   <ScrollView contentContainerStyle={styles.container}>
@@ -58,6 +125,21 @@ export default function MyBookingsScreen() {
           <Text style={styles.message}>
             Status: {booking.checked_in ? 'Checked in' : 'Booked'}
           </Text>
+
+          {!booking.checked_in && (
+            <Pressable
+              style={styles.checkInButton}
+              disabled={checkInMutation.isPending}
+              onPress={() => handleCheckIn(booking)}
+            >
+              <Text style={styles.buttonText}>
+                {checkInMutation.isPending
+                  ? 'Checking In...'
+                  : 'Check In'}
+              </Text>
+            </Pressable>
+          )}
+
 
           <Pressable
             style={styles.button}
@@ -143,4 +225,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: 'bold',
   },
+
+  checkInButton: {
+    backgroundColor: '#15803D',
+    padding: 12,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginTop: 10,
+  },
+
 });
