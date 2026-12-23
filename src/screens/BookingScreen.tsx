@@ -14,6 +14,7 @@ import type { RootStackParamList } from '../navigation/AppNavigator';
 import { sessions } from '../data/sessions';
 import { useCreateBooking } from '../hooks/useBookings';
 import { useAuth } from '../context/AuthContext';
+import { scheduleBookingReminder } from '../utils/notificationUtils';
 export default function BookingScreen() {
   const route = useRoute<RouteProp<RootStackParamList, 'Booking'>>();
   const { sessionId } = route.params;
@@ -64,16 +65,24 @@ const createBookingMutation = useCreateBooking();
   }
 
   try {
+   
     await createBookingMutation.mutateAsync({
       sessionId,
       studentId: cleanStudentId,
       topic: cleanTopic,
     });
 
+    try {
+      await scheduleBookingReminder(session.subject, 60);
+    } catch (notificationError) {
+      console.warn('Could not schedule reminder:', notificationError);
+    }
+
     Alert.alert(
       'Booking Confirmed',
-      `Your booking request for ${session.subject} has been saved.`,
+      `Your booking request for ${session.subject} has been saved. A reminder is scheduled in 1 minute if notifications are enabled.`,
     );
+
   } catch (error) {
     const message =
       error instanceof Error ? error.message : 'Please try again.';
