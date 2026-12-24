@@ -1,4 +1,4 @@
-
+﻿
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
@@ -18,6 +18,8 @@ import StatusView from '@/components/StatusView';
 import { useSessions } from '@/hooks/useSessions';
 import { filterSessions } from '@/utils/filterSessions';
 import type { TutoringCategory } from '@/types/tutoring';
+import { useBookings } from '@/hooks/useBookings';
+import { hasConflict } from '@/utils/hasConflict';
 
 const categories: ('All' | TutoringCategory)[] = [
   'All',
@@ -39,6 +41,7 @@ export default function HomeScreen() {
     (state) => state.setSelectedCategory,
   );
 
+
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
@@ -49,7 +52,16 @@ export default function HomeScreen() {
     refetch,
     isRefetching,
   } = useSessions();
+  const { data: bookings } = useBookings();
 
+const bookedSessions = (bookings ?? [])
+  .map((booking) =>
+    sessions.find((item) => item.id === booking.session_id),
+  )
+  .filter(
+    (item): item is (typeof sessions)[number] =>
+      item !== undefined,
+  );
   const filteredSessions = filterSessions(sessions, {
     searchText,
     selectedCategory,
@@ -134,15 +146,26 @@ export default function HomeScreen() {
           }}
           keyExtractor={(item) => String(item.id)}
           renderItem={({ item }) => (
-            <SessionCard
-              session={item}
-              onPress={() =>
-                navigation.navigate('SessionDetails', {
-                  sessionId: item.id,
-                })
-              }
-            />
-          )}
+  <SessionCard
+    session={item}
+    booked={(bookings ?? []).some(
+      (booking) => booking.session_id === item.id,
+    )}
+    conflict={
+      hasConflict(
+        item,
+        bookedSessions.filter(
+          (bookedSession) => bookedSession.id !== item.id,
+        ),
+      ) !== null
+    }
+    onPress={() =>
+      navigation.navigate('SessionDetails', {
+        sessionId: item.id,
+      })
+    }
+  />
+)}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={

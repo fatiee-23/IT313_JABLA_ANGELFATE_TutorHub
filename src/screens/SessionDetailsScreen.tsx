@@ -1,15 +1,49 @@
 
-import { StyleSheet, Text, View, Pressable } from 'react-native';
-import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
+import {
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  View,
+  Pressable,
+} from 'react-native';
+import {
+  useNavigation,
+  useRoute,
+  type RouteProp,
+} from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/AppNavigator';
-import { sessions } from '../data/sessions';
+import { useSessions } from '../hooks/useSessions';
 
 export default function SessionDetailsScreen() {
-  const route = useRoute<RouteProp<RootStackParamList, 'SessionDetails'>>();
+  const route =
+    useRoute<RouteProp<RootStackParamList, 'SessionDetails'>>();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
   const { sessionId } = route.params;
+  const { sessions, loading, error, refetch } = useSessions();
+
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator size="large" color="#3157A4" />
+        <Text style={styles.detail}>Loading session...</Text>
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.title}>Unable to load session</Text>
+        <Text style={styles.detail}>{error}</Text>
+        <Pressable style={styles.bookButton} onPress={() => void refetch()}>
+          <Text style={styles.bookButtonText}>Retry</Text>
+        </Pressable>
+      </View>
+    );
+  }
 
   const session = sessions.find((item) => item.id === sessionId);
 

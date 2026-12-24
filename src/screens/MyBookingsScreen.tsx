@@ -1,4 +1,4 @@
-
+﻿
 import {
   ActivityIndicator,
   Alert,
@@ -12,7 +12,7 @@ import {
 import { useBookings, useCancelBooking, useCheckInBooking } from '../hooks/useBookings';
 import { distanceM } from '../utils/locationUtils';
 import * as Location from 'expo-location';
-import { sessions } from '../data/sessions';
+import { useSessions } from '../hooks/useSessions';
 import { useState } from 'react';
 
 export default function MyBookingsScreen() {
@@ -25,9 +25,16 @@ export default function MyBookingsScreen() {
   } = useBookings();
 
   const cancelBookingMutation = useCancelBooking();
-  const checkInMutation = useCheckInBooking();
-  const [expandedBookingId, setExpandedBookingId] = useState<number | null>(null);
+const checkInMutation = useCheckInBooking();
 
+const {
+  sessions,
+  loading: sessionsLoading,
+  error: sessionsError,
+  refetch: refetchSessions,
+} = useSessions();
+
+const [expandedBookingId, setExpandedBookingId] = useState<number | null>(null);
   const handleCheckIn = async (booking: {
     id: number;
     session_id: number;
@@ -118,19 +125,23 @@ export default function MyBookingsScreen() {
               >
                 <View style={styles.headerText}>
                   <Text style={styles.sessionTitle}>
-                    {booking.topic || session?.subject || 'Tutoring Session'}
+                   {session?.subject || 'Tutoring Session'}
                   </Text>
                   <Text style={styles.message}>
                     {booking.checked_in ? 'Checked in' : 'Booked'}
                   </Text>
                 </View>
                 <Text style={styles.expandText}>
-                  {isExpanded ? 'Hide ▲' : 'Details ▼'}
+                  {isExpanded ? 'Hide â–²' : 'Details â–¼'}
                 </Text>
               </Pressable>
 
               {isExpanded && (
                 <View style={styles.details}>
+                  <Text style={styles.detailLabel}>Topic to Discuss</Text>
+<Text style={styles.detailValue}>
+  {booking.topic || 'Not provided'}
+</Text>
                   <Text style={styles.detailLabel}>Tutor</Text>
                   <Text style={styles.detailValue}>{session?.tutor ?? 'Not available'}</Text>
 

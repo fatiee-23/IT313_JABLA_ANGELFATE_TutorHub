@@ -11,31 +11,69 @@ import {
 import { useState } from 'react';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../navigation/AppNavigator';
-import { sessions } from '../data/sessions';
-import { useCreateBooking } from '../hooks/useBookings';
+import { useSessions } from '../hooks/useSessions';
+import { useBookings, useCreateBooking } from '../hooks/useBookings';
+import { hasConflict } from '../utils/hasConflict';
 import { useAuth } from '../context/AuthContext';
 import { scheduleBookingReminder } from '../utils/notificationUtils';
 export default function BookingScreen() {
   const route = useRoute<RouteProp<RootStackParamList, 'Booking'>>();
   const { sessionId } = route.params;
-  const { session: authSession } = useAuth();
+ const { session: authSession } = useAuth();
+const { data: bookings, isLoading: bookingsLoading, isError: bookingsError } = useBookings();
 const createBookingMutation = useCreateBooking();
+ const [studentId, setStudentId] = useState('');
+const [topic, setTopic] = useState('');
+const [studentIdError, setStudentIdError] = useState('');
+const [topicError, setTopicError] = useState('');
+const [allowConflict, setAllowConflict] = useState(false);
 
-  const [studentId, setStudentId] = useState('');
-  const [topic, setTopic] = useState('');
-  const [studentIdError, setStudentIdError] = useState('');
-  const [topicError, setTopicError] = useState('');
+const {
+  sessions,
+  loading: sessionsLoading,
+  error: sessionsError,
+  refetch: refetchSessions,
+} = useSessions();
 
-  const session = sessions.find((item) => item.id === sessionId);
+const session = sessions.find((item) => item.id === sessionId);
 
-  if (!session) {
-    return (
-      <View style={styles.container}>
-        <Text style={styles.title}>Session not found</Text>
-      </View>
-    );
-  }
+if (sessionsLoading) {
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Loading session...</Text>
+    </View>
+  );
+}
 
+if (sessionsError) {
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Unable to load sessions</Text>
+      <Text>{sessionsError}</Text>
+      <Pressable onPress={() => void refetchSessions()}>
+        <Text style={styles.bookButtonText}>Retry</Text>
+      </Pressable>
+    </View>
+  );
+}
+if (!session) {
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Session not found</Text>
+    </View>
+  );
+}
+
+const bookedSessions = (bookings ?? [])
+  .map((booking) =>
+    sessions.find((item) => item.id === booking.session_id),
+  )
+  .filter(
+    (item): item is (typeof sessions)[number] =>
+      item !== undefined && item.id !== sessionId,
+  );
+
+const conflictingSession = hasConflict(session, bookedSessions);
   const handleBooking = async () => {
   const cleanStudentId = studentId.trim();
   const cleanTopic = topic.trim();
@@ -59,12 +97,42 @@ const createBookingMutation = useCreateBooking();
     return;
   }
 
-  if (!authSession?.user) {
-    Alert.alert('Login Required', 'Please log in to book a session.');
-    return;
-  }
+ if (!authSession?.user) {
+  Alert.alert('Login Required', 'Please log in to book a session.');
+  return;
+}
 
-  try {
+if (bookingsLoading) {
+  Alert.alert('Please Wait', 'Your existing bookings are still loading.');
+  return;
+}
+
+if (bookingsError) {
+  Alert.alert(
+    'Unable to Check Schedule',
+    'Please try again after your bookings have loaded.',
+  );
+  return;
+}
+
+const alreadyBooked = (bookings ?? []).some(
+  (booking) => booking.session_id === sessionId,
+);
+
+if (alreadyBooked) {
+  Alert.alert(
+    'Already Booked',
+    'You already have a booking for this session. Please choose another session.',
+  );
+  return;
+}
+
+if (conflictingSession && !allowConflict) {
+  setAllowConflict(true);
+  return;
+}
+
+try {
    
     await createBookingMutation.mutateAsync({
       sessionId,
@@ -119,10 +187,11 @@ const createBookingMutation = useCreateBooking();
           style={[styles.input, studentIdError ? styles.inputError : null]}
           placeholder="Enter your 10-digit Student ID"
           value={studentId}
-          onChangeText={(value) => {
-            setStudentId(value);
-            if (studentIdError) setStudentIdError('');
-          }}
+         onChangeText={(value) => {
+  setStudentId(value);
+  setAllowConflict(false);
+  if (studentIdError) setStudentIdError('');
+}}
           keyboardType="number-pad"
           maxLength={10}
         />
@@ -140,9 +209,10 @@ const createBookingMutation = useCreateBooking();
           placeholder="What would you like help with?"
           value={topic}
           onChangeText={(value) => {
-            setTopic(value);
-            if (topicError) setTopicError('');
-          }}
+  setTopic(value);
+  setAllowConflict(false);
+  if (topicError) setTopicError('');
+}}
           multiline
           textAlignVertical="top"
           maxLength={200}
@@ -150,6 +220,28 @@ const createBookingMutation = useCreateBooking();
         {topicError ? (
           <Text style={styles.errorText}>{topicError}</Text>
         ) : null}
+
+        {conflictingSession && allowConflict ? (
+  <View
+    style={{
+      backgroundColor: '#FEF3C7',
+      borderColor: '#F59E0B',
+      borderWidth: 1,
+      borderRadius: 10,
+      padding: 12,
+      marginTop: 12,
+    }}
+  >
+    <Text style={{ color: '#92400E', fontWeight: 'bold' }}>
+      Schedule Conflict
+    </Text>
+    <Text style={{ color: '#92400E', marginTop: 4 }}>
+      This session overlaps with {conflictingSession.subject}
+      {' '}({conflictingSession.start_time} - {conflictingSession.end_time}).
+      You can go back or tap "Book anyway" to continue.
+    </Text>
+  </View>
+) : null}
 
         <Pressable
   style={({ pressed }) => [
@@ -160,9 +252,15 @@ const createBookingMutation = useCreateBooking();
   onPress={handleBooking}
   disabled={createBookingMutation.isPending}
 >
-  <Text style={styles.bookButtonText}>
-    {createBookingMutation.isPending ? 'Booking...' : 'Book Session'}
-  </Text>
+ <Text style={styles.bookButtonText}>
+  {createBookingMutation.isPending
+    ? 'Booking...'
+    : conflictingSession && !allowConflict
+      ? 'Check Schedule Conflict'
+      : conflictingSession && allowConflict
+        ? 'Book anyway'
+        : 'Book Session'}
+</Text>
 </Pressable>
       </View>
     </ScrollView>

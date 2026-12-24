@@ -1,4 +1,5 @@
 
+import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { TutoringSession } from '../types/tutoring';
 
@@ -6,12 +7,14 @@ type SessionCardProps = {
   session: TutoringSession;
   onPress: () => void;
   booked?: boolean;
+  conflict?: boolean;
 };
 
-export default function SessionCard({
+function SessionCard({
   session,
   onPress,
   booked = false,
+  conflict = false,
 }: SessionCardProps) {
   return (
     <Pressable
@@ -35,9 +38,14 @@ export default function SessionCard({
         <View style={styles.heading}>
           <Text style={styles.title}>{session.subject}</Text>
           <Text style={styles.category}>{session.category}</Text>
-           {booked && (
-    <Text style={styles.bookedBadge}>Booked</Text>
-  )}
+
+          {booked && (
+            <Text style={styles.bookedBadge}>Booked</Text>
+          )}
+
+          {conflict && (
+            <Text style={styles.conflictBadge}>Conflict</Text>
+          )}
         </View>
       </View>
 
@@ -135,14 +143,27 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   bookedBadge: {
-  alignSelf: 'flex-start',
-  backgroundColor: '#DCFCE7',
-  color: '#166534',
-  fontSize: 12,
-  fontWeight: 'bold',
-  paddingHorizontal: 10,
-  paddingVertical: 4,
-  borderRadius: 12,
-  marginTop: 6,
-},
+    alignSelf: 'flex-start',
+    backgroundColor: '#DCFCE7',
+    color: '#166534',
+    fontSize: 12,
+    fontWeight: 'bold',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    marginTop: 6,
+  },
+  conflictBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#FEE2E2',
+    color: '#B91C1C',
+    fontSize: 12,
+    fontWeight: 'bold',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    marginTop: 6,
+  },
 });
+
+export default memo(SessionCard);
