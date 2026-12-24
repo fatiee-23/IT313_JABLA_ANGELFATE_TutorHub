@@ -132,7 +132,7 @@ const [expandedBookingId, setExpandedBookingId] = useState<number | null>(null);
                   </Text>
                 </View>
                 <Text style={styles.expandText}>
-                  {isExpanded ? 'Hide â–²' : 'Details â–¼'}
+                  {isExpanded ? 'Hide ▲' : 'Details ▼'}
                 </Text>
               </Pressable>
 
@@ -317,3 +317,4 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
 });
+
