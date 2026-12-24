@@ -45,3 +45,45 @@ describe('distanceM additional checks', () => {
     expect(distanceM(8.5863, 124.7698, 8.5863, 124.7708)).toBeGreaterThan(0);
   });
 });
+
+describe('Check-in distance rule (200 meters)', () => {
+  const canCheckIn = (distance: number) => distance <= 200;
+
+  test('allows check-in when nearby at 100 meters', () => {
+    expect(canCheckIn(100)).toBe(true);
+  });
+
+  test('blocks check-in when far at 300 meters', () => {
+    expect(canCheckIn(300)).toBe(false);
+  });
+
+  test('allows check-in exactly at 200 meters', () => {
+    expect(canCheckIn(200)).toBe(true);
+  });
+});
+describe('Simulated GPS check-in scenarios', () => {
+  const sessionLat = 8.5863;
+  const sessionLng = 124.7698;
+
+  test('nearby simulated GPS location is within 200 meters', () => {
+    const distance = distanceM(
+      sessionLat,
+      sessionLng,
+      sessionLat + 0.0005,
+      sessionLng,
+    );
+
+    expect(distance).toBeLessThanOrEqual(200);
+  });
+
+  test('far simulated GPS location is beyond 200 meters', () => {
+    const distance = distanceM(
+      sessionLat,
+      sessionLng,
+      sessionLat + 0.003,
+      sessionLng,
+    );
+
+    expect(distance).toBeGreaterThan(200);
+  });
+});
